@@ -3,6 +3,20 @@ import { type Editor } from "grapesjs";
 const SOCIAL_GROUP = "social-group";
 const SOCIAL_ELEMENT = "social-element";
 
+const SOCIAL_SHAPES = {
+  square: {
+    label: "Square",
+    radius: "6px",
+  },
+  circle: {
+    label: "Circle",
+    radius: "50%",
+  },
+} as const;
+
+type SocialShape = keyof typeof SOCIAL_SHAPES;
+const DEFAULT_SOCIAL_SHAPE: SocialShape = "square";
+
 const createIcon = (inner: string, color: string) =>
   `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner.replace(
     /currentColor/g,
@@ -184,6 +198,7 @@ export default (editor: Editor, _opts = {}) => {
         name: "Social Group",
         tagName: "div",
         attributes: { class: "gjs-social-group" },
+        socialShape: DEFAULT_SOCIAL_SHAPE,
         styles: `
           display: flex;
           gap: 12px;
@@ -210,6 +225,18 @@ export default (editor: Editor, _opts = {}) => {
           "border",
           "border-radius",
         ],
+        traits: [
+          {
+            type: "select",
+            label: "Shape",
+            name: "socialShape",
+            changeProp: true,
+            options: Object.keys(SOCIAL_SHAPES).map((shape) => ({
+              id: shape,
+              label: SOCIAL_SHAPES[shape as SocialShape].label,
+            })),
+          },
+        ],
         components: [
           {
             type: SOCIAL_ELEMENT,
@@ -222,6 +249,31 @@ export default (editor: Editor, _opts = {}) => {
             socialType: "twitter",
           },
         ],
+      },
+      init() {
+        this.handleShapeChange = this.handleShapeChange.bind(this);
+        this.on("change:socialShape", this.handleShapeChange);
+        this.on("component:add", this.handleShapeChange);
+        this.handleShapeChange();
+      },
+      handleShapeChange() {
+        const shape = (this.get("socialShape") as SocialShape) || DEFAULT_SOCIAL_SHAPE;
+        const hasShape = SOCIAL_SHAPES[shape as SocialShape];
+        const nextShape = hasShape ? (shape as SocialShape) : DEFAULT_SOCIAL_SHAPE;
+        if (shape !== nextShape) {
+          this.set({ socialShape: nextShape }, { silent: true });
+        }
+        const radius = SOCIAL_SHAPES[nextShape].radius;
+        this.addAttributes({
+          "data-social-shape": nextShape,
+        });
+        this.components().forEach((component) => {
+          if (component.get("type") === SOCIAL_ELEMENT) {
+            component.addStyle({
+              "border-radius": radius,
+            });
+          }
+        });
       },
     },
   });
