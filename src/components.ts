@@ -208,6 +208,12 @@ export default (editor: Editor, _opts = {}) => {
         ],
       },
       init() {
+        // If imported from HTML, restore shape from attribute before applying defaults
+        const attrs = this.getAttributes?.() || {};
+        const shapeAttr = (attrs["data-social-shape"] as string) || "";
+        if (shapeAttr) {
+          this.set({ socialShape: shapeAttr as SocialShape }, { silent: true });
+        }
         this.handleShapeChange = this.handleShapeChange.bind(this);
         this.on("change:socialShape", this.handleShapeChange);
         this.on("component:add", this.handleShapeChange);
@@ -309,6 +315,12 @@ export default (editor: Editor, _opts = {}) => {
         },
       },
       init() {
+        // If imported from HTML, restore social type from attribute before applying defaults
+        const attrs = this.getAttributes?.() || {};
+        const typeAttr = (attrs["data-social-type"] as string) || "";
+        if (typeAttr) {
+          this.set({ socialType: typeAttr as SocialType }, { silent: true });
+        }
         this.handleSocialChange = this.handleSocialChange.bind(this);
         this.on("change:socialType", this.handleSocialChange);
         this.handleSocialChange();
