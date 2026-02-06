@@ -197,12 +197,12 @@ export default (editor: Editor, _opts = {}) => {
         components: [
           {
             type: SOCIAL_ELEMENT,
-            attributes: { href: "#" },
+            attributes: { href: "#", target: "_blank", rel: "noopener noreferrer" },
             socialType: "facebook",
           },
           {
             type: SOCIAL_ELEMENT,
-            attributes: { href: "#" },
+            attributes: { href: "#", target: "_blank", rel: "noopener noreferrer" },
             socialType: "twitter",
           },
         ],
@@ -256,6 +256,8 @@ export default (editor: Editor, _opts = {}) => {
         attributes: {
           class: "gjs-social-element",
           href: "#",
+          target: "_blank",
+          rel: "noopener noreferrer",
         },
         socialType: "facebook" as SocialType,
         draggable: `[data-gjs-type="${SOCIAL_GROUP}"]`,
@@ -275,8 +277,9 @@ export default (editor: Editor, _opts = {}) => {
           },
           {
             type: "text",
-            label: "Link",
-            name: "href",
+            label: "URL",
+            name: "url",
+            changeProp: true,
           },
         ],
         stylable: [
@@ -322,8 +325,16 @@ export default (editor: Editor, _opts = {}) => {
           this.set({ socialType: typeAttr as SocialType }, { silent: true });
         }
         this.handleSocialChange = this.handleSocialChange.bind(this);
+        this.handleUrlChange = this.handleUrlChange.bind(this);
         this.on("change:socialType", this.handleSocialChange);
+        this.on("change:url", this.handleUrlChange);
+        // Initialize url prop from current href attribute (for imports or defaults)
+        const hrefAttr = (attrs["href"] as string) || "";
+        if (hrefAttr) {
+          this.set({ url: hrefAttr }, { silent: true });
+        }
         this.handleSocialChange();
+        this.handleUrlChange();
       },
       handleSocialChange() {
         const socialType = this.get("socialType") as SocialType;
@@ -342,6 +353,10 @@ export default (editor: Editor, _opts = {}) => {
           color: "#fff",
           background: color,
         });
+      },
+      handleUrlChange() {
+        const url = (this.get("url") as string) || this.getAttributes()?.href || "#";
+        this.addAttributes({ href: url });
       },
     },
   });
